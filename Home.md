@@ -381,172 +381,437 @@ In the diagram (Figure 1.8.), the Merchant will call the SDK in the following si
 - Validate the webhook notification and signature sent by the payment gateway.
 
 
-1. # <a name="_toc121823218"></a><a name="_toc125026526"></a>**Maintenance Operations**
+# Maintenance Operations
 All maintenance operations provided by the .NET SDK can be found in IMaintenanceOperations interface. 
-## <a name="_toc121823219"></a><a name="_toc125026527"></a>4.1. Capture
+## Capture
 An operation that allows the Merchant to capture the authorized amount of a payment. For more details, regarding parameters refer [Capture Operation](https://paymentservices-reference.payfort.com/docs/api/build/index.html#capture-operation)
+```
+var captureRequestCommand = new CaptureRequestCommand()
+{
+    MerchantReference = "YourMerchantReference",
+    Amount = YourAmount,
+    Currency = "YourCurrency",
+    Language = "YourLanguage"
+};
 
-|<p>var captureRequestCommand = new CaptureRequestCommand()</p><p>{</p><p>`    `MerchantReference = "YourMerchantReference",</p><p>`    `Amount = YourAmount,</p><p>`    `Currency = "YourCurrency",</p><p>`    `Language = "YourLanguage"</p><p>};</p><p></p><p>MaintenanceOperations operations = new();</p><p>var response = await operations.CaptureAsync(captureRequestCommand);</p>|
-| :- |
-# ***Table 4.1. Capture operation***
-## <a name="_toc125026528"></a>4.2 Refund	
+MaintenanceOperations operations = new();
+var response = await operations.CaptureAsync(captureRequestCommand);
+
+```
+## Refund	
 An operation that returns the entire amount of a transaction, or returns part of it, after a successful capture operation is done. For more details regarding parameters refer: [Refund Operation](https://paymentservices-reference.payfort.com/docs/api/build/index.html#refund-operation)
+```
+var refundRequestCommand= new RefundRequestCommand()
+{
+    MerchantReference = "YourMerchantReference",
+    Amount = YourAmount,
+    Currency = "YourCurrency",
+    Language = "YourLanguage"
+};
 
-|<p><a name="ole_link2"></a>var refundRequestCommand= new RefundRequestCommand()</p><p>{</p><p>`    `MerchantReference = "YourMerchantReference",</p><p>`    `Amount = YourAmount,</p><p>`    `Currency = "YourCurrency",</p><p>`    `Language = "YourLanguage"</p><p>};</p><p></p><p>MaintenanceOperations operations = new();</p><p>var response = await operations.RefundAsync(refundRequestCommand);</p>|
-| :- |
-# ***Table 4.2. Refund operation***
-## <a name="_toc121823221"></a><a name="_toc125026529"></a>4.3. Void
+MaintenanceOperations operations = new();
+var response = await operations.RefundAsync(refundRequestCommand);
+
+```
+## Void
 An operation that allows you to cancel the authorized amount after you have sent a successful authorize request. For more details, [Void Operation](https://paymentservices-reference.payfort.com/docs/api/build/index.html#void-authorization-operation). 
 
-|<p>var voidRequestCommand = new VoidRequestCommand()</p><p>{</p><p>`    `MerchantReference = "YourMerchantReference",</p><p>`    `Language = "YourLanguage"</p><p>};</p><p></p><p>MaintenanceOperations operations = new();</p><p>var response = await operations.VoidAsync(voidRequestCommand);</p>|
-| :- |
-# ***Table 4.3. Void operation***
+```
+var voidRequestCommand = new VoidRequestCommand()
+{
+    MerchantReference = "YourMerchantReference",
+    Language = "YourLanguage"
+};
 
-## <a name="_toc121823222"></a><a name="_toc125026530"></a>4.4. Check Status
+MaintenanceOperations operations = new();
+var response = await operations.VoidAsync(voidRequestCommand);
+
+
+```
+
+## Check Status
 In case you need to verify the status of a transaction in progress you can do by using the Check Status method. For more details, [Check Status Operation](https://paymentservices-reference.payfort.com/docs/api/build/index.html#check-status)
 
-|<p><a name="ole_link4"></a>var checkStatusRequestCommand = new <a name="ole_link3"></a>CheckStatusRequestCommand()</p><p>{</p><p>`    `MerchantReference = "YourMerchantReference",</p><p>`    `Language = "YourLanguage"</p><p>};</p><p></p><p>MaintenanceOperations operations = new();</p><p>var response = await operations.CheckStatusAsync(checkStatusRequestCommand);</p>|
-| :- |
-# ***Table 4.4. Check Status operation***
+```var checkStatusRequestCommand = new CheckStatusRequestCommand()
+{
+    MerchantReference = "YourMerchantReference",
+    Language = "YourLanguage"
+};
 
-1. # <a name="_toc121823223"></a><a name="_toc125026531"></a>**Integration Channels**
-## <a name="_toc121823224"></a><a name="_toc125026532"></a>5.1. Redirect
-The method which returns the form post which needs to be added in the html page, is called ***GetHtmlForRedirectIntegration.*** This method is found in the IHtmlProvider interface. This method can be used for Authorization or for Purchase command. For example, see the code (Table 5.1.).
+MaintenanceOperations operations = new();
+var response = await operations.CheckStatusAsync(checkStatusRequestCommand);
+```
+# Integration Channels
+## Redirect
+The method which returns the form post which needs to be added in the html page, is called **GetHtmlForRedirectIntegration**. This method is found in the IHtmlProvider interface. This method can be used for Authorization or for Purchase command. For example, see the code (
+```
+HtmlProvider provider = new();
+AuthorizeRequestCommand command = new()
+{
+    MerchantReference = "YourMerchantReference",
+    Language = "YourLanguage",
+    Amount = YourAmount,
+    Currency = "YourCurrency",
+    CustomerEmail = "YourCustomerEmail",
+    ReturnUrl = @"YourReturnUrl",
+    Description = "YourOrderDescription",
+    CustomerName = "YourCustomerName"
+};
 
-|<p>HtmlProvider provider = new();</p><p>AuthorizeRequestCommand command = new()</p><p>{</p><p>`    `MerchantReference = "YourMerchantReference",</p><p>`    `Language = "YourLanguage",</p><p>`    `Amount = YourAmount,</p><p>`    `Currency = "YourCurrency",</p><p>`    `CustomerEmail = "YourCustomerEmail",</p><p>`    `ReturnUrl = @"YourReturnUrl",</p><p>`    `Description = "YourOrderDescription",</p><p>`    `CustomerName = "YourCustomerName"</p><p>};</p><p></p><p>var redirectFormPost = provider.GetHtmlForRedirectIntegration(command);</p>|
-| :- |
-# ***Table 5.1. Get Html form post for redirect***
-# In this example, we have created an instance of HtmlProvider and AuthorizeRequestCommand object. We call the method with the command, and we get a string which contains the HTML for form post.
-# If the return URL is not set in the back office, you need to send it in the request command.
-### <a name="_toc121823225"></a><a name="_toc125026533"></a>5.1.2. Installments
-To work with installments, you must send the installments property in the request command, besides the other properties (Table 5.2.). If the return URL is not set in the back office, you need to send it in the request command. Other installment types other than standalone.
+var redirectFormPost = provider.GetHtmlForRedirectIntegration(command);
 
-|<p>HtmlProvider provider = new();</p><p>PurchaseRequestCommand command = new()</p><p>{</p><p>`    `MerchantReference = "YourMerchantReference",</p><p>`    `Language = "YourLanguage",</p><p>`    `Amount = YourAmount,</p><p>`    `Currency = "YourCurrency",</p><p>`    `CustomerEmail = "YourCustomerEmail",</p><p>`    `ReturnUrl = @"YourReturnUrl",</p><p>`    `Description = "YourOrderDescription",</p><p>`    `CustomerName = "YourCustomerName",</p><p>`    `Installments = "STANDALONE",</p><p>};</p><p></p><p>var redirectFormPost = provider.GetHtmlForRedirectIntegration(command);</p>|
-| :- |
-# ***Table 5.2. Get Html form post for redirect with installments***
-##
-## <a name="_toc121823226"></a><a name="_toc125026534"></a>5.2. Standard Checkout
-### <a name="_toc121823227"></a><a name="_toc125026535"></a>5.2.1. Tokenization and payment
+```
+In this example, we have created an instance of HtmlProvider and AuthorizeRequestCommand object. We call the method with the command, and we get a string which contains the HTML for form post.
+If the return URL is not set in the back office, you need to send it in the request command.
+### Installments
+To work with installments, you must send the installments property in the request command, besides the other properties. If the return URL is not set in the back office, you need to send it in the request command. Other installment types other than standalone.
+```
+HtmlProvider provider = new();
+PurchaseRequestCommand command = new()
+{
+    MerchantReference = "YourMerchantReference",
+    Language = "YourLanguage",
+    Amount = YourAmount,
+    Currency = "YourCurrency",
+    CustomerEmail = "YourCustomerEmail",
+    ReturnUrl = @"YourReturnUrl",
+    Description = "YourOrderDescription",
+    CustomerName = "YourCustomerName",
+    Installments = "STANDALONE",
+};
+
+var redirectFormPost = provider.GetHtmlForRedirectIntegration(command);
+
+
+```
+
+## Standard Checkout
+### Tokenization and payment
 For standard checkout, do the following:
 
 1. Get the tokenization form post with iframe. The .NET SDK provides a method called ***GetHtmlTokenizationForStandardIframeIntegration.*** This method returns a string which contains the form post with an iframe. This method is found in the IHtmlProvider interface.
+```
+TokenizationRequestCommand command = new()
+{ 
+    MerchantReference = "YourMerchantReference",
+    Language = "YourLanguage",
+    ReturnUrl = @"YourReturnUrl",
+};
 
-|<p>TokenizationRequestCommand command = new()</p><p>{ </p><p>`    `MerchantReference = "YourMerchantReference",</p><p>`    `Language = "YourLanguage",</p><p>`    `ReturnUrl = @"YourReturnUrl",</p><p>};</p><p></p><p>var redirectFormPost = \_htmlProvider</p><p>     .GetHtmlTokenizationForStandardIframeIntegration(command);</p>|
-| :- |
-# ***Table 5.3. Get Html form post for standard checkout with iframe***
-1. # After the tokenization step, when you receive the response, you need to validate it, to see if everything is as expected. To do that, you can use the method ***ValidateRequest*** which is part of INotificationValidator interface. 
-1. # If the result is valid, you can continue and make an operation. From the response you need to get the created token and send it when you make the request. Below is an example of the operation purchase (Table 5.4.).
+var redirectFormPost = _htmlProvider
+     .GetHtmlTokenizationForStandardIframeIntegration(command);
 
-|<p>var request = ValidateRequest(out var result);</p><p></p><p>if (result.IsValid)</p><p>{</p><p>`    `var purchaseCommand = new PurchaseRequestCommand()</p><p>`    `{</p><p>`        `MerchantReference = "YourMerchantReference",</p><p>`        `Amount = YourAmount,</p><p>`        `Currency = "YourCurrency",</p><p>`        `TokenName = result.RequestData["tokenName"],</p><p>`        `CustomerEmail = "YourCustomerEmail",        </p><p>`        `Language = "YourLanguage",</p><p>`        `ReturnUrl = @"YourReturnUrl",</p><p>`        `PhoneNumber = YourCustomerPhoneNumber",</p><p>`        `Description = "YourDescription",</p><p>`        `CustomerName = "YourCustomerName"</p><p>`    `};</p><p></p><p>`    `MaintenanceOperations operations = new();</p><p>`    `var response = await operations.PurchaseAsync(purchaseCommand);</p><p>}</p>|
-| :- |
-# ***Table 5.4. Operation Purchase on standard checkout***
-1. # To be able to close the opened iframe from standard checkout, check [chapter 8, 3DS Modal](#_8._3ds_modal). There is a method which returns different codes which helps you to close the iframe.
-### <a name="_toc121823228"></a><a name="_toc125026536"></a>5.2.2. Installments
+```
+1. After the tokenization step, when you receive the response, you need to validate it, to see if everything is as expected. To do that, you can use the method ***ValidateRequest*** which is part of INotificationValidator interface. 
+1. If the result is valid, you can continue and make an operation. From the response you need to get the created token and send it when you make the request. Below is an example of the operation purchase
+```
+var request = ValidateRequest(out var result);
+
+if (result.IsValid)
+{
+    var purchaseCommand = new PurchaseRequestCommand()
+    {
+        MerchantReference = "YourMerchantReference",
+        Amount = YourAmount,
+        Currency = "YourCurrency",
+        TokenName = result.RequestData["tokenName"],
+        CustomerEmail = "YourCustomerEmail",        
+        Language = "YourLanguage",
+        ReturnUrl = @"YourReturnUrl",
+        PhoneNumber = YourCustomerPhoneNumber",
+        Description = "YourDescription",
+        CustomerName = "YourCustomerName"
+    };
+
+    MaintenanceOperations operations = new();
+    var response = await operations.PurchaseAsync(purchaseCommand);
+}
+
+```
+1. To be able to close the opened iframe from standard checkout, check [chapter 8, 3DS Modal](#_8._3ds_modal). There is a method which returns different codes which helps you to close the iframe.
+###  Installments
 In tokenization part for installments, you should send mandatory properties like currency, amount, and installments, besides the other properties needed for tokenization. See the following example for tokenization with installments.
 
-|<p>TokenizationRequestCommand command = new()</p><p>{ </p><p>`    `MerchantReference = "YourMerchantReference",</p><p>`    `Language = "YourLanguage",</p><p>`    `ReturnUrl = @"YourReturnUrl",</p><p>`    `Installments = "STANDALONE",</p><p>`    `Amount = YourAmount,</p><p>`    `Currency = "YourCurrency",</p><p>};</p><p></p><p>var redirectFormPost = \_htmlProvider</p><p>     .GetHtmlTokenizationForStandardIframeIntegration(command);</p>|
-| :- |
-# ***Table 5.3. Get Html form post for standard checkout installments with iframe***
-For installments you need to send the following properties: Installments, PlanCode, IssuerCode. The last two properties you can get them from the tokenization response. Installments property should be set to “YES” in this case (Table 5.5.). For installments, also, you need the validation of the request using the method “***ValidateRequest***” from INotificationValidator interface.
+```
+TokenizationRequestCommand command = new()
+{ 
+    MerchantReference = "YourMerchantReference",
+    Language = "YourLanguage",
+    ReturnUrl = @"YourReturnUrl",
+    Installments = "STANDALONE",
+    Amount = YourAmount,
+    Currency = "YourCurrency",
+};
 
-|<p>var request = ValidateRequest(out var result);</p><p></p><p>if (result.IsValid)</p><p>{</p><p>`    `var purchaseCommand = new PurchaseRequestCommand()</p><p>`    `{</p><p>`        `MerchantReference = "YourMerchantReference",</p><p>`        `Amount = YourAmount,</p><p>`        `Currency = "YourCurrency",</p><p>`        `TokenName = result.RequestData["tokenName"],</p><p>`        `CustomerEmail = "YourCustomerEmail",        </p><p>`        `Language = "YourLanguage",</p><p>`        `ReturnUrl = @"YourReturnUrl",</p><p>`        `Installments = "YES",</p><p>`        `PlanCode = <a name="ole_link5"></a>result.RequestData["plan\_code"],</p><p>`        `IssuerCode = result.RequestData["issuer\_code"],    </p><p>`    `};</p><p></p><p>`    `MaintenanceOperations operations = new();</p><p>`    `var response = await operations.PurchaseAsync(purchaseCommand);</p><p>}</p>|
-| :- |
-# ***Table 5.5. Operation Purchase on standard checkout with installments***
+var redirectFormPost = _htmlProvider
+     .GetHtmlTokenizationForStandardIframeIntegration(command);
 
-## <a name="_toc121823229"></a><a name="_toc125026537"></a>5.3. Custom Checkout
-### <a name="_toc121823230"></a><a name="_toc125026538"></a>5.3.1. Tokenization
+```
+
+For installments you need to send the following properties: Installments, PlanCode, IssuerCode. The last two properties you can get them from the tokenization response. Installments property should be set to “YES” in this case . For installments, also, you need the validation of the request using the method “***ValidateRequest***” from INotificationValidator interface.
+
+```
+var request = ValidateRequest(out var result);
+
+if (result.IsValid)
+{
+    var purchaseCommand = new PurchaseRequestCommand()
+    {
+        MerchantReference = "YourMerchantReference",
+        Amount = YourAmount,
+        Currency = "YourCurrency",
+        TokenName = result.RequestData["tokenName"],
+        CustomerEmail = "YourCustomerEmail",        
+        Language = "YourLanguage",
+        ReturnUrl = @"YourReturnUrl",
+        Installments = "YES",
+        PlanCode = result.RequestData["plan_code"],
+        IssuerCode = result.RequestData["issuer_code"],    
+    };
+
+    MaintenanceOperations operations = new();
+    var response = await operations.PurchaseAsync(purchaseCommand);
+}
+
+```
+
+## Custom Checkout
+### Tokenization
 For custom checkout the first step is to get the tokenization form post. The .NET SDK provides a method called ***GetHtmlTokenizationForCustomIntegration.*** This method is found in the IHtmlProvider interface. This method returns a string which contains the form post with fields for credit card details displayed. This fields can be customized after receiving the form post. 
+```
+TokenizationRequestCommand command = new()
+{ 
+    MerchantReference = "YourMerchantReference",
+    Language = "YourLanguage",
+    ReturnUrl = @"YourReturnUrl",
+};
 
-|<p>TokenizationRequestCommand command = new()</p><p>{ </p><p>`    `MerchantReference = "YourMerchantReference",</p><p>`    `Language = "YourLanguage",</p><p>`    `ReturnUrl = @"YourReturnUrl",</p><p>};</p><p></p><p>var redirectFormPost = \_htmlProvider</p><p>    .GetHtmlTokenizationForCustomIntegration(command);</p>|
-| :- |
-# ***Table 5.6. Get Html form post for custom checkout***
-After the tokenization step, when you receive the response, you need to validate it, to see if everything is as expected. To do that, you can use the method ValidateRequest which is part of INotificationValidator interface. If the result is valid, you can continue and make an operation. From the response you need to get the created token and send it when you make the request. In the following image is an example of the operation purchase (Table 5.7.).
+var redirectFormPost = _htmlProvider
+    .GetHtmlTokenizationForCustomIntegration(command);
 
-|<p>var request = ValidateRequest(out var result);</p><p></p><p>if (result.IsValid)</p><p>{</p><p>`    `var authorizeCommand = new AuthorizeRequestCommand()</p><p>`    `{</p><p>`        `MerchantReference = "YourMerchantReference",</p><p>`        `Amount = YourAmount,</p><p>`        `Currency = "YourCurrency",</p><p>`        `TokenName = result.RequestData["tokenName"],</p><p>`        `CustomerEmail = "YourCustomerEmail",        </p><p>`        `Language = "YourLanguage",</p><p>`        `ReturnUrl = @"YourReturnUrl",</p><p>`        `PhoneNumber = YourCustomerPhoneNumber",</p><p>`        `Description = "YourDescription",</p><p>`        `CustomerIp = "172.254.12.5",</p><p>`        `CustomerName = "YourCustomerName"</p><p>`    `};</p><p></p><p>`    `MaintenanceOperations operations = new();</p><p>`    `var response = await operations.AuthorizeAsync(authorizeCommand);</p><p>}</p>|
-| :- |
-# ***Table 5.7. Operation Authorize on custom checkout***
-### <a name="_toc121823231"></a><a name="_toc125026539"></a>5.3.2. Installments
-First step, to work with installments on custom checkout is to call the method ***GetInstallmentsPlansAsync*** which is defined in ***IInstallmentsProviderInterface***. You need to create an instance of ***GetInstallmentsRequestCommand*** with the properties you want to (Table 5.8.). 
+```
+After the tokenization step, when you receive the response, you need to validate it, to see if everything is as expected. To do that, you can use the method ValidateRequest which is part of INotificationValidator interface. If the result is valid, you can continue and make an operation. From the response you need to get the created token and send it when you make the request. In the following image is an example of the operation purchase.
 
-|<p>InstallmentsProvider installmentsProvider = new();</p><p>GetInstallmentsRequestCommand installmentsRequestCommand = new()</p><p>{</p><p>`   `Amount = 243000,</p><p>`   `Currency = "AED",</p><p>`   `Language = "en",</p><p>};</p><p>var installmentsPlans = await installmentsProvider</p><p>    .GetInstallmentsPlansAsync(installmentsRequestCommand);</p><p></p><p>TokenizationRequestCommand command = new()</p><p>{</p><p>`   `MerchantReference = "YourMerchantReference",   </p><p>`   `Language = "YourLanguage",</p><p>`   `ReturnUrl = @"YourReturnUrl"</p><p>};</p><p></p><p>var redirectFormPost = \_htmlProvider</p><p>    .GetHtmlTokenizationForCustomIntegration(command);</p>|
-| :- |
+```
+var request = ValidateRequest(out var result);
 
-***Table 5.8. GetInstallmentsPlans method and tokenization***
+if (result.IsValid)
+{
+    var authorizeCommand = new AuthorizeRequestCommand()
+    {
+        MerchantReference = "YourMerchantReference",
+        Amount = YourAmount,
+        Currency = "YourCurrency",
+        TokenName = result.RequestData["tokenName"],
+        CustomerEmail = "YourCustomerEmail",        
+        Language = "YourLanguage",
+        ReturnUrl = @"YourReturnUrl",
+        PhoneNumber = YourCustomerPhoneNumber",
+        Description = "YourDescription",
+        CustomerIp = "172.254.12.5",
+        CustomerName = "YourCustomerName"
+    };
+
+    MaintenanceOperations operations = new();
+    var response = await operations.AuthorizeAsync(authorizeCommand);
+
+```
+###  Installments
+First step, to work with installments on custom checkout is to call the method ***GetInstallmentsPlansAsync*** which is defined in ***IInstallmentsProviderInterface***. You need to create an instance of ***GetInstallmentsRequestCommand*** with the properties you want to 
+```
+InstallmentsProvider installmentsProvider = new();
+GetInstallmentsRequestCommand installmentsRequestCommand = new()
+{
+   Amount = 243000,
+   Currency = "AED",
+   Language = "en",
+};
+var installmentsPlans = await installmentsProvider
+    .GetInstallmentsPlansAsync(installmentsRequestCommand);
+
+TokenizationRequestCommand command = new()
+{
+   MerchantReference = "YourMerchantReference",   
+   Language = "YourLanguage",
+   ReturnUrl = @"YourReturnUrl"
+};
+
+var redirectFormPost = _htmlProvider
+    .GetHtmlTokenizationForCustomIntegration(command);
+```
 
 You can do this step, in tokenization step. The next step is to create a request command instance and send the following parameters for installments: Installments, IssuerCode, PlanCode. The value of Installments property should be “HOSTED”, and the other two parameters you can take them from the installment’s plans explained above. 
 
 For installments, also, create the validation of the request using the method “ValidateRequest” from INotificationValidator interface.
 
-|<p>var request = ValidateRequest(out var result);</p><p></p><p>if (result.IsValid)</p><p>{</p><p>`    `var purchaseCommand = new PurchaseRequestCommand()</p><p>`    `{</p><p>`        `MerchantReference = "YourMerchantReference",</p><p>`        `Amount = YourAmount,</p><p>`        `Currency = "YourCurrency",</p><p>`        `TokenName = result.RequestData["tokenName"],</p><p>`        `CustomerEmail = "YourCustomerEmail",        </p><p>`        `Language = "YourLanguage",</p><p>`        `ReturnUrl = @"YourReturnUrl",</p><p></p><p>`        `Installments = "HOSTED",</p><p>`        `PlanCode = "FromGetInstallmentsPlans",</p><p>`        `IssuerCode = "FromGetInstallmentsPlans"</p><p>`    `};</p><p></p><p>`    `MaintenanceOperations operations = new();</p><p>`    `var response = await operations.PurchaseAsync(purchaseCommand);</p><p>}</p>|
-| :- |
-# ***Table 5.9. Operation Purchase custom checkout with installments***
-\***
-# <a name="_toc121823232"></a><a name="_toc125026540"></a>**6 Apple Pay Integration**
-## <a name="_toc121823233"></a><a name="_toc125026541"></a>6.1. JavaScript 
-To retrieve the merchant session, you need a JavaScript to inject into your html page. The .NET SDK provides you that JavaScript by using the method ***GetJavaScriptForApplePayIntegration*** which is found in IJavaScriptProvider interface. The method returns a string which contains the needed JavaScript to be able to retrieve the merchant session. An example on how to use that method in Table 6.1.
+```
+var request = ValidateRequest(out var result);
 
-|<p>IJavascriptProvider provider = new JavascriptProvider();</p><p>var javascriptContent = provider.GetJavaScriptForApplePayIntegration(</p><p>`    `"YourAjaxSessionValidationUrl",</p><p>`    `"YourAjaxCommandUrl",</p><p>`    `"YourCountryCode",</p><p>`    `"YourCurrencyCode",</p><p>`    `"YourSupportedNetworkList"</p><p>);</p>|
-| :- |
+if (result.IsValid)
+{
+    var purchaseCommand = new PurchaseRequestCommand()
+    {
+        MerchantReference = "YourMerchantReference",
+        Amount = YourAmount,
+        Currency = "YourCurrency",
+        TokenName = result.RequestData["tokenName"],
+        CustomerEmail = "YourCustomerEmail",        
+        Language = "YourLanguage",
+        ReturnUrl = @"YourReturnUrl",
 
-***Table 6.1. GetJavaScriptForApplePayIntegration usage***
-# The above method has the following parameters:
-- # ajaxSessionValidationUrl – the ajax session validation URL
-- # ajaxCommandUrl – the ajax command URL
-- # countryCode – the country code
-- # currencyCode – the currency code
-- # IEnumerable<string> supportedNetworks – the supported networks
-- # IEnumerable<string> supportedCountries – this parameter is optional; if you don’t send it, it will not be added in the JavaScript
-#
-#
-## <a name="_toc121823234"></a><a name="_toc125026542"></a>6.2. Retrieve merchant session and payment
+        Installments = "HOSTED",
+        PlanCode = "FromGetInstallmentsPlans",
+        IssuerCode = "FromGetInstallmentsPlans"
+    };
+
+    MaintenanceOperations operations = new();
+    var response = await operations.PurchaseAsync(purchaseCommand);
+}
+
+```
+# Apple Pay Integration
+## JavaScript 
+To retrieve the merchant session, you need a JavaScript to inject into your html page. The .NET SDK provides you that JavaScript by using the method ***GetJavaScriptForApplePayIntegration*** which is found in IJavaScriptProvider interface. The method returns a string which contains the needed JavaScript to be able to retrieve the merchant session. An example on how to use that method.
+
+```
+IJavascriptProvider provider = new JavascriptProvider();
+var javascriptContent = provider.GetJavaScriptForApplePayIntegration(
+    "YourAjaxSessionValidationUrl",
+    "YourAjaxCommandUrl",
+    "YourCountryCode",
+    "YourCurrencyCode",
+    "YourSupportedNetworkList"
+);
+
+```
+
+The above method has the following parameters:
+- ajaxSessionValidationUrl – the ajax session validation URL
+- ajaxCommandUrl – the ajax command URL
+- countryCode – the country code
+- currencyCode – the currency code
+- IEnumerable<string> supportedNetworks – the supported networks
+- IEnumerable<string> supportedCountries – this parameter is optional; if you don’t send it, it will not be added in the JavaScript
+
+##  Retrieve merchant session and payment
 To be able to make a Purchase or Authorize request, you need to retrieve the merchant session. The .NET SDK provides a method called ***RetrieveMerchantSessionAsync*** in IApplePayClient interface. An example, on how to use the method is in Table 6.2.
 
-|<p>`  `var client = new ApplePayClient();</p><p>`  `var result = await client.RetrieveMerchantSessionAsync(url);</p>|
-| :- |
+```
+var client = new ApplePayClient();
+var result = await client.RetrieveMerchantSessionAsync(url);
 
-***Table 6.2. RetrieveMerchantSessionAsync usage***
+```
 
 After the merchant session is retrieved you can make an authorize or purchase request. 
 
-|<p>public async Task<IActionResult> AuthorizeOrPurchase(ApplePayRequestCommand inputData)</p><p>{</p><p>`   `string req = JsonSerializer.Serialize(inputData,</p><p>`        `new JsonSerializerOptions</p><p>`        `{</p><p>`            `DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull</p><p>`        `});</p><p></p><p>`   `var purchaseRequestCommand = new PurchaseRequestCommand()</p><p>`   `{</p><p>`       `MerchantReference = "YourMerchantReference",</p><p>`       `Amount = YourAmount,</p><p>`       `Currency = "YourCurrency",</p><p>`       `CustomerEmail = "YourCustomerEmail",</p><p>`       `Language = "YourLanguage",</p><p>`       `ReturnUrl = "YourReturnUrl"</p><p>`   `};</p><p></p><p>`   `var maintenanceOperation = new MaintenanceOperations();</p><p></p><p>`   `var response = await maintenanceOperation.PurchaseAsync(purchaseRequestCommand, inputData);</p><p></p><p>`   `return this.Json(JsonSerializer.Serialize(response,</p><p>`       `new JsonSerializerOptions</p><p>`       `{</p><p>`           `DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull</p><p>`       `}));</p><p>}</p>|
-| :- |
+```
+public async Task<IActionResult> AuthorizeOrPurchase(ApplePayRequestCommand inputData)
+{
+   string req = JsonSerializer.Serialize(inputData,
+        new JsonSerializerOptions
+        {
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+        });
 
-***Table 6.3. Purchase request on Apple Pay***
+   var purchaseRequestCommand = new PurchaseRequestCommand()
+   {
+       MerchantReference = "YourMerchantReference",
+       Amount = YourAmount,
+       Currency = "YourCurrency",
+       CustomerEmail = "YourCustomerEmail",
+       Language = "YourLanguage",
+       ReturnUrl = "YourReturnUrl"
+   };
+
+   var maintenanceOperation = new MaintenanceOperations();
+
+   var response = await maintenanceOperation.PurchaseAsync(purchaseRequestCommand, inputData);
+
+   return this.Json(JsonSerializer.Serialize(response,
+       new JsonSerializerOptions
+       {
+           DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+       }));
+}
+
+```
 
 
-# <a name="_toc121823235"></a><a name="_toc125026543"></a>**7.Trusted Channels**
-## <a name="_toc125026544"></a>7.1. MOTO
+# Trusted Channels
+##  MOTO
 MOTO channel enables you to process a range of transactions that do not follow the standard online shopping workflow. For example, your customer may want to pay you offline. By sending an order in the post, by calling you, or indeed in a face-to-face transaction. You can process offline transactions using the MOTO channel.
-
 Note that the MOTO (Mobile Order/ Telephone Order) channel allows you to process MOTO transactions through the Amazon Payment Services API only if you have already established a token for your customer’s payment card.
 
-In the table below, Table 7.1. we have created an example of a request with Eci property set to MOTO when creating a AuthorizeRequestCommand object. You need to know the TokenName of the transaction.*** 
+In the code below,  we have created an example of a request with Eci property set to MOTO when creating a AuthorizeRequestCommand object. You need to know the TokenName of the transaction
+```
+var authorizeCommand = new AuthorizeRequestCommand()
+    {
+        MerchantReference = "YourMerchantReference",
+        Language = "YourLanguage",
+        Amount = YourAmount,
+        Currency = "YourCurrency",
+        CustomerEmail = "YourCustomerEmail",
+        ReturnUrl = @"YourReturnUrl",
+        TokenName = result.RequestData["tokenName"],
+        Eci = "MOTO"
+    };
 
-|<p>var authorizeCommand = new AuthorizeRequestCommand()</p><p>`    `{</p><p>`        `MerchantReference = "YourMerchantReference",</p><p>`        `Language = "YourLanguage",</p><p>`        `Amount = YourAmount,</p><p>`        `Currency = "YourCurrency",</p><p>`        `CustomerEmail = "YourCustomerEmail",</p><p>`        `ReturnUrl = @"YourReturnUrl",</p><p>`        `TokenName = result.RequestData["tokenName"],</p><p>`        `Eci = "MOTO"</p><p>`    `};</p><p></p><p>`    `MaintenanceOperations operations = new();</p><p>`    `var response = await operations.AuthorizeAsync(authorizeCommand);</p><p></p>|
-| :- |
-***Table 7.1. MOTO*** 
-## <a name="_toc125026545"></a>7.2. Recurring
+    MaintenanceOperations operations = new();
+    var response = await operations.AuthorizeAsync(authorizeCommand);
+
+```
+
+##  Recurring
 You can effortlessly configure secure, recurring payments for any defined billing cycle – whether daily, weekly, monthly, or annual. You do so through a workflow that is not much different from the normal checkout process. 
 
-In the table below, Table 7.2. we have created an example of a request with Eci property set to RECURRING when creating a PurchaseRequestCommand object. You need to know the TokenName of the transaction.
+In the code below, we have created an example of a request with Eci property set to RECURRING when creating a PurchaseRequestCommand object. You need to know the TokenName of the transaction.
 
-|<p>var purchaseCommand = new PurchaseRequestCommand()</p><p>`    `{</p><p>`        `MerchantReference = "YourMerchantReference",</p><p>`        `Language = "YourLanguage",</p><p>`        `Amount = YourAmount,</p><p>`        `Currency = "YourCurrency",</p><p>`        `CustomerEmail = "YourCustomerEmail",</p><p>`        `ReturnUrl = @"YourReturnUrl",</p><p>`        `TokenName = result.RequestData["tokenName"],</p><p>`        `Eci = "RECURRING"</p><p>`    `};</p><p></p><p>`    `MaintenanceOperations operations = new();</p><p>`    `var response = await operations.PurchaseAsync(purchaseCommand);</p><p></p>|
-| :- |
-***Table 7.2. Recurring***
+```
+var purchaseCommand = new PurchaseRequestCommand()
+    {
+        MerchantReference = "YourMerchantReference",
+        Language = "YourLanguage",
+        Amount = YourAmount,
+        Currency = "YourCurrency",
+        CustomerEmail = "YourCustomerEmail",
+        ReturnUrl = @"YourReturnUrl",
+        TokenName = result.RequestData["tokenName"],
+        Eci = "RECURRING"
+    };
 
-## <a name="_toc125026546"></a>7.3. Trusted
+    MaintenanceOperations operations = new();
+    var response = await operations.PurchaseAsync(purchaseCommand);
+
+```
+
+
+##  Trusted
 If you are a PCI-certified merchant, you can collect your customers’ credit card details on your checkout page and store the sensitive payment card data on your server. Read more about PCI compliance here.
 
 PCI-compliant merchants can use the Amazon Payment Services trusted channel to submit payment card details so that Amazon Payment Services can execute transactions using the payment card data. Trusted Channel URLs. 
 
-In the table below, Table 7.3. we have created an example of a request with Eci property set to ECOMMERCE when creating a PurchaseRequestCommand object. 
+In the code below, we have created an example of a request with Eci property set to ECOMMERCE when creating a PurchaseRequestCommand object. 
+```
+var purchaseCommand = new PurchaseRequestCommand()
+    {
+        MerchantReference = "YourMerchantReference",
+        Language = "YourLanguage",
+        Amount = YourAmount,
+        Currency = "YourCurrency",
+        CustomerEmail = "YourCustomerEmail",
+        CardNumber = "CustomerCardNumber",
+        SecurityCode = "CustomerCardSecurityCode",
+        ExpiryDate = "CustomerCardExpiryDate",
+        CardHolderName = "CustomerCardHolderName",
+        ReturnUrl = @"YourReturnUrl",
+        Eci = "ECOMMERCE"
+    };
 
-|<p>var purchaseCommand = new PurchaseRequestCommand()</p><p>`    `{</p><p>`        `MerchantReference = "YourMerchantReference",</p><p>`        `Language = "YourLanguage",</p><p>`        `Amount = YourAmount,</p><p>`        `Currency = "YourCurrency",</p><p>`        `CustomerEmail = "YourCustomerEmail",</p><p>`        `CardNumber = "CustomerCardNumber",</p><p>`        `SecurityCode = "CustomerCardSecurityCode",</p><p>`        `ExpiryDate = "CustomerCardExpiryDate",</p><p>`        `CardHolderName = "CustomerCardHolderName",</p><p>`        `ReturnUrl = @"YourReturnUrl",</p><p>`        `Eci = "ECOMMERCE"</p><p>`    `};</p><p></p><p>`    `MaintenanceOperations operations = new();</p><p>`    `var response = await operations.PurchaseAsync(purchaseCommand);</p><p></p>|
-| :- |
-***Table 7.3. Trusted channel***
-\***
+    MaintenanceOperations operations = new();
+    var response = await operations.PurchaseAsync(purchaseCommand);
+```
 
-# <a name="_8._3ds_modal"></a><a name="_toc125026547"></a>**8. <a name="_toc121823236"></a>3DS Modal**
+# 3DS Modal
 
 The .NET SDK provides you code for handle the 3ds secure part. After calling AuthorizeAsync or PurchaseAsync from IMaintenanceOperations interface, you get the response from the gateway. In the response, you can get the 3DS Secure URL. 
 
@@ -556,41 +821,63 @@ You are able by use the modal provided by the SDK, by calling the method Handle3
 - useModal – if set to true, you will get the code for the modal; if set to false you will get the JavaScript to be redirected to the 3ds without using the modal
 - standardCheckout – if set to true, you will get the code to close also the open iframe used in Standard checkout; if set to false, you can do it for custom checkout.
 
-The following pictures provides an example how to use the 3ds modal on standard checkout (Table 8.1.) and custom checkout (Table 8.2.). 
+The following code samples provides an example how to use the 3ds modal on standard checkout  and custom checkout. 
 
-|<p>MaintenanceOperations operations = new();</p><p>var response = await operations.PurchaseAsync(purchaseCommand); </p><p>url = ResponseHelper.GetRedirectUrl(response);</p><p></p><p>if (!string.IsNullOrEmpty(response.Secure3dsUrl))</p><p>{</p><p>`   `ViewBag.CloseIframe = \_htmlProvider.Handle3dsSecure(response.Secure3dsUrl, true, true);</p><p></p><p>`   `return View("StandardCheckout", true);</p><p>}</p><p>else</p><p>{</p><p>`   `response.HtmlDecodeProperties().UrlEncodeProperties();</p><p>`   `url = ResponseHelper.GetRedirectUrl(response);</p><p>}</p>|
-| :- |
+```
+MaintenanceOperations operations = new();
+var response = await operations.PurchaseAsync(purchaseCommand); 
+url = ResponseHelper.GetRedirectUrl(response);
 
-***Table 8.1. Handle 3ds modal on Standard Checkout***
+if (!string.IsNullOrEmpty(response.Secure3dsUrl))
+{
+   ViewBag.CloseIframe = _htmlProvider.Handle3dsSecure(response.Secure3dsUrl, true, true);
 
-|<p>MaintenanceOperations operations = new();</p><p>var response = await operations.PurchaseAsync(purchaseCommand); </p><p>url = ResponseHelper.GetRedirectUrl(response);</p><p></p><p>if (!string.IsNullOrEmpty(response.Secure3dsUrl))</p><p>{</p><p>`   `ViewBag.CloseIframe = \_htmlProvider.Handle3dsSecure(response.Secure3dsUrl, true);</p><p></p><p>`   `return View("CustomCheckout", true);</p><p>}</p><p>else</p><p>{</p><p>`   `response.HtmlDecodeProperties().UrlEncodeProperties();</p><p>`   `url = ResponseHelper.GetRedirectUrl(response);</p><p>}</p>|
-| :- |
+   return View("StandardCheckout", true);
+}
+else
+{
+   response.HtmlDecodeProperties().UrlEncodeProperties();
+   url = ResponseHelper.GetRedirectUrl(response);
+}
 
-***Table 8.2. Handle 3ds modal on Custom Checkout***
+```
+
+```
+MaintenanceOperations operations = new();
+var response = await operations.PurchaseAsync(purchaseCommand); 
+url = ResponseHelper.GetRedirectUrl(response);
+
+if (!string.IsNullOrEmpty(response.Secure3dsUrl))
+{
+   ViewBag.CloseIframe = _htmlProvider.Handle3dsSecure(response.Secure3dsUrl, true);
+
+   return View("CustomCheckout", true);
+}
+else
+{
+   response.HtmlDecodeProperties().UrlEncodeProperties();
+   url = ResponseHelper.GetRedirectUrl(response);
+}
+
+```
 
 In case when secure 3ds is not present and you have to build the redirect URL, please be sure you have special characters in some property, please make sure to encode them to URL encode. Because in some cases, some special characters are not read as they are. In this case, you may have problems with the method **ValidateRequest**. You can check if the request is correctly by using this method, which validates the parameters, creating the signature and verify if the created signature is equal to the signature which is sent.
 
 
-# <a name="_toc125026548"></a>**9. Webhook notification**
+#  Webhook notification
 To validate the request received from the payment gateway you have a method called ValidateRequest which you can find in INotificationValidator interface. Above on the example we have explained how to use that method. 
-
-|<p>NotificationValidator notificationValidator = new();</p><p>NotificationValidationResponse result = notificationValidator.Validate(request);</p>|
-| :- |
-
-***Table 9.1. Validate usage***
+```NotificationValidator notificationValidator = new();
+NotificationValidationResponse result = notificationValidator.Validate(request);
+```
 
 In case the client does not have any internet connection during the payment transaction to see the payment gateway response you can use the method ValidateAsyncNotification which is also in the INotificationValidator interface.
 
-|<p>NotificationValidator notificationValidator = new();</p><p>NotificationValidationResponse result = notificationValidator.ValidateAsyncNotification(request);</p>|
-| :- |
-
-***Table 9.2. ValidateAsyncNotification usage***
+```
+NotificationValidator notificationValidator = new();
+NotificationValidationResponse result = notificationValidator.ValidateAsyncNotification(request);
+```
 
 The methods return a bool IsValid and a dictionary which contains the request data. 
 
 
-24
 
-2014 – 2023 Amazon Payment Services
-
-![](Aspose.Words.fc69df3f-0ee3-4fff-b8db-5f49865aadfa.007.png)![](Aspose.Words.fc69df3f-0ee3-4fff-b8db-5f49865aadfa.008.png)	
